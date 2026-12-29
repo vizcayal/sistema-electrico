@@ -6,7 +6,7 @@
 
 ## Presentación y charla
 
-- [Presentación en PowerPoint · 41 láminas](Perspectivas%20del%20Sistema%20El%C3%A9ctrico%20Nacional%202027%E2%80%932031.pptx)
+- [Presentación en PowerPoint · 44 láminas](Perspectivas%20del%20Sistema%20El%C3%A9ctrico%20Nacional%202027%E2%80%932031.pptx)
 - [Guion de la charla](guion-presentacion.md) · Versión preliminar de 43 láminas. La numeración difiere de la presentación actual.
 - [Notas de investigación](investigacion.md) · [Curvas horarias](curvas-horarias.md) · [Cobro y demanda](cobro-y-demanda.md)
 
