@@ -1,0 +1,10 @@
+.env
+.env.*
+__pycache__/
+*.pyc
+~$*
+*.inspect.ndjson
+.codex-attachments/
+.venv/
+node_modules/
+*.zip

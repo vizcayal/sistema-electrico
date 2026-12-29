@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Venezuela · Demanda eléctrica 2031</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f8f9f5;color:#0c3042;font:16px/1.45 system-ui,sans-serif;max-width:1240px;padding:3vw}header{border-bottom:2px solid #103446;margin-bottom:26px;padding-bottom:18px}header b,h2{font-size:13px;letter-spacing:1.7px;color:#00695f;text-transform:uppercase}h1{font-size:clamp(30px,4vw,49px);line-height:1.1;margin:10px 0}p{margin:8px 0 15px}main{display:grid;grid-template-columns:265px 1fr;gap:34px}aside{border-right:1px solid #cad7d8;padding-right:24px}h2{margin:0 0 12px}label{font-size:14px;font-weight:600;display:block;margin-bottom:12px}input,select,button{font:inherit;color:inherit;background:white;border:1px solid #acc2c7;padding:8px;width:100%;border-radius:5px;margin-top:4px}button{cursor:pointer;background:#10394c;color:white;border:none}button:hover{background:#00695f}small,.hint{font-size:13px;color:#476370;display:block}section{min-width:0}#answer{font-weight:700;font-size:clamp(24px,2.65vw,36px);line-height:1.14;letter-spacing:-.65px}#sub{color:#a34221;font-size:18px;font-weight:600}svg{width:100%;display:block}.key{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;font-weight:600}.key span:before{content:"";display:inline-block;background:currentColor;width:18px;height:4px;margin:0 6px 3px 0}.scroll{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;margin:13px 0;font-size:15px}td,th{text-align:right;padding:9px 6px;border-bottom:1px solid #cfdbd8}th{font-size:13px}td:first-child,th:first-child{text-align:left}tr:last-child td{background:#d8eeea;font-weight:700}details{margin:24px 0;border-top:1px solid #bacacb;padding:16px 0}summary{font-weight:bold;cursor:pointer}a{color:#00695f}#download{width:auto;font-size:14px}#path{margin:-3px 0 13px} @media(max-width:780px){main{display:flex;flex-direction:column;gap:20px}section{order:-1}aside{border:0;padding:0}label{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px}td,th{font-size:12px;padding:8px 3px}.key{font-size:12px}body{padding:18px}}@media print{button{display:none}main{grid-template-columns:200px 1fr}body{padding:0}}
+</style>
+<header><b>Venezuela &nbsp; / &nbsp; Sistema Eléctrico Nacional &nbsp; / &nbsp; Luis Vizcaya</b><h1>¿Cuánta potencia necesitaremos en 2031?</h1>Escenarios de demanda máxima entre 2027 y 2031, con 2026 como punto de partida.</header>
+<main><aside><form id="panel"><h2>Supuestos</h2>
+<label>Modelo de demanda<select id="model"><option value="pc">PIB por habitante</option><option value="agregado">PIB total</option><option value="tendencia">Tendencia histórica</option><option value="pre2010">Hasta 2009</option><option value="hasta2016">Hasta 2016</option><option value="pib_bm">PIB del Banco Mundial</option></select></label>
+<label>Pico inicial (MW)<input id="base" type="number" value="16500" min="1000" max="60000" step="any"></label>
+<label>Potencia disponible (MW)<input id="cap" value="13000" type="number" min="0" max="60000" step="any"></label>
+<label>Trayectoria del PIB real<select id="tipo"><option value="fijo">Tasa constante</option><option value="plan">Plan Venezuela Renace</option></select></label>
+<label>PIB anual (%)<input id="pib" type="number" min="-20" max="30" step="any" value="5"></label><small id="path"></small>
+<label>Población anual (%)<input id="pop" type="number" min="-5" max="5" step="any" value="0.4"></label>
+<h2>Pruebas adicionales</h2>
+<label>Demanda adicional en 2031 (MW)<input id="extra" type="number" value="0" min="0" max="20000" step="any"></label>
+<label>Reducción del pico nacional en 2031 (%)<input id="ahorro" type="number" value="0" min="0" max="50" step="any"></label>
+<small>Ambos ajustes entran gradualmente en cinco años. Solo añade actividad que el PIB no recoja ya. El ahorro es un supuesto, sin efecto tarifario estimado.</small>
+<button type="reset">Restablecer escenario</button></form></aside>
+<section><h2>Demanda máxima estimada en 2031</h2><div aria-live="polite"><div id="answer"></div><p id="sub"></p></div>
+<div class="key"><span style="color:#00766c">Pico ajustado</span><span style="color:#955321">Pico al 6,5 % anual</span><span style="color:#223c55">Capacidad disponible</span></div>
+<svg id="plot" viewBox="0 0 760 300" role="img" aria-label="Demanda y capacidad en MW, eje vertical desde cero"></svg>
+<div class="scroll"><table><thead><tr><th>Año</th><th>Pico antes<br>de ajustes</th><th>Pico<br>ajustado</th><th>Disponible</th><th>Faltante</th><th>% sin<br>cubrir</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Potencia en MW. El porcentaje corresponde a la demanda máxima que quedaría sin atender. No mide horas sin luz ni hogares afectados.</small>
+<button id="download">Descargar escenario en CSV</button>
+<p id="diag"></p><p class="hint">El 6,5 % es un supuesto directo sobre la demanda eléctrica, independiente del PIB. Las líneas parten de la misma base. La capacidad se mantiene constante y representa el total nacional.</p></section></main>
+<details open><summary>Qué podemos concluir</summary>
+<p>La serie principal tiene 25 variaciones anuales entre 1991 y 2015. El modelo estima la relación histórica del pico por habitante con el PIB real por habitante. Los cortes limitan lo que se observa. Usamos 16.500 MW como punto de partida propuesto para 2026, sin rellenar los años faltantes.</p>
+<p>La muestra es anterior a cambios profundos en la industria y la migración. Los resultados dependen del escenario. No hay corrección por temperatura, tarifas, restricciones de suministro ni límites regionales. La disponibilidad constante supone que se conserva la capacidad existente.</p>
+<p>Fuentes: <a href="https://acading.org.ve/wp-content/uploads/2023/02/TI_EDUARDO_PAEZ.pdf#page=111">Páez, gráficos 27 y 28 y cuadro 44</a>, <a href="https://www.imf.org/external/datamapper/profile/VEN">FMI</a>, <a href="https://datos.bancomundial.org/indicador/SP.POP.TOTL?locations=VE">Banco Mundial</a>, <a href="https://www.austria.gob.ve/wp-content/uploads/2026/12/Plan-Venezuela-Renace-vES.pdf#page=92">Plan Venezuela Renace, p. 92</a>.</p></details>
+<script>
+const data={"modelos": {"tendencia": {"a": 0.03330390784094654, "b": 0.0, "se_a": 0.006590072941890067, "se_b": null, "r2": 1.1102230246251565e-16, "n": 25}, "agregado": {"a": 0.02959974634010385, "b": 0.18469911973648476, "se_a": 0.006296619182891216, "se_b": 0.08091390529967085, "r2": 0.11884331024174932, "n": 25}, "pc": {"a": 0.015516324753888984, "b": 0.1696939859465204, "se_a": 0.0057296262592690566, "se_b": 0.07479721102833096, "r2": 0.10600575122618983, "n": 25}, "pre2010": {"a": 0.021214904690504615, "b": 0.10399425653872867, "se_a": 0.006098359241269265, "se_b": 0.06933712661027534, "r2": 0.05959399373926455, "n": 19}, "hasta2016": {"a": 0.01348817271583856, "b": 0.2661259335101014, "se_a": 0.0059108968650466425, "se_b": 0.09703865251591305, "r2": 0.26659830632206694, "n": 26}, "pib_bm": {"a": 0.015317606242318833, "b": 0.19366407036517141, "se_a": 0.005593258681838119, "se_b": 0.07294476167439107, "r2": 0.14540254890939108, "n": 25}, "energia": {"a": 0.00510001731849589, "b": 0.2363895737548561, "se_a": 0.012699133787069052, "se_b": 0.13134071456478874, "r2": 0.07920461361562514, "n": 34}}, "errores": {"agregado": {"1": 2.9854746960380303, "5": 6.8572812932996605}, "pc": {"1": 2.854170090295959, "5": 4.778011685421537}, "tendencia": {"1": 3.3734327386860152, "5": 7.207447470678883}}, "escenarios": {"PIB_3": [3, 3, 3, 3, 3], "PIB_5": [5, 5, 5, 5, 5], "PIB_8": [8, 8, 8, 8, 8], "PIB_plan": [7.3, 7.5, 9.3, 7, 8.3], "pico_6.5_exogeno": [6.5, 6.5, 6.5, 6.5, 6.5]}};
+const $=id=>document.getElementById(id), num=id=>Number($(id).value), fmt=(v,d=0)=>v.toLocaleString('es-VE',{minimumFractionDigits:d,maximumFractionDigits:d});
+let values=[];
+function update(){
+ const key=$('model').value, m=data.modelos[key],pc=!['agregado','tendencia'].includes(key),plan=$('tipo').value==='plan';
+ $('pib').disabled=plan||key==='tendencia';$('tipo').disabled=key==='tendencia';$('pop').disabled=!pc;
+ $('path').textContent=plan&&key!=='tendencia'?'Tasas anuales del plan: 7,3 %, 7,5 %, 9,3 %, 7 % y 8,3 %.':'';
+ if([...document.querySelectorAll('input')].some(x=>!x.disabled&&(!x.value||!x.validity.valid))){$('answer').textContent='Revisa los campos numéricos.';$('sub').textContent='';$('rows').innerHTML=$('plot').innerHTML=$('diag').textContent='';$('download').disabled=true;return}
+ $('download').disabled=false;let y=num('base'),cap=num('cap'),dn=pc?Math.log1p(num('pop')/100):0;values=[];
+ for(let i=0;i<=5;i++){
+ let g=key==='tendencia'?0:plan?data.escenarios.PIB_plan[i-1]:num('pib');
+ if(i)y*=Math.exp(dn+m.a+m.b*(Math.log1p(g/100)-dn));
+ let pico=(y+num('extra')*i/5)*(1-num('ahorro')*i/500),gap=Math.max(0,pico-cap);
+ values.push([2026+i,y,pico,cap,gap,100*gap/pico,num('base')*1.065**i]);
+ }
+ const last=values[5];$('answer').textContent=fmt(last[2])+' MW';$('sub').textContent=last[4]>0?'Faltarían '+fmt(last[4])+' MW en la hora pico ('+fmt(last[5],1)+' %)':'La demanda cabría en la capacidad nacional del escenario.';
+ $('rows').innerHTML=values.map(r=>'<tr>'+r.slice(0,6).map((x,i)=>'<td>'+(i===0?x:i===5?fmt(x,1)+' %':fmt(x))+'</td>').join('')+'</tr>').join('');
+ let max=Math.ceil(Math.max(...values.flatMap(r=>[r[2],r[3],r[6]]))/5000)*5000,X=i=>86+124*i,Y=y=>255-230*y/max,svg='';
+ for(let i=0;i<=5;i++){let n=i*max/5;svg+='<path stroke="#d6dedd" d="M86 '+Y(n)+'H706"/><text x="75" text-anchor="end" y="'+(Y(n)+6)+'">'+fmt(n)+'</text><text text-anchor="middle" x="'+X(i)+'" y="287">'+(2026+i)+'</text>'}
+ for(let [k,col,dash] of [[3,'#223c55','10 6'],[6,'#955321','4 5'],[2,'#00766c','none']]){
+ svg+='<polyline stroke="'+col+'" stroke-width="4" stroke-dasharray="'+dash+'" fill="none" points="'+values.map((r,i)=>X(i)+','+Y(r[k])).join(' ')+'"/>';
+ values.forEach((r,i)=>svg+='<circle cx="'+X(i)+'" cy="'+Y(r[k])+'" r="4" fill="'+col+'"><title>'+r[0]+' · '+fmt(r[k])+' MW</title></circle>')}
+ $('plot').innerHTML='<g fill="#334e60" font-size="17">'+svg+'</g>';
+ $('diag').textContent='Crecimiento anual del pico ajustado: '+fmt(100*((last[2]/num('base'))**.2-1),2)+' %. '+(key==='tendencia'?'La tendencia usa la media del crecimiento logarítmico.':'Elasticidad histórica: '+fmt(m.b,3)+'. R² de las variaciones: '+fmt(m.r2,3)+'. ')+(data.errores[key]?'Error medio a cinco años con PIB y población conocidos: '+fmt(data.errores[key]['5'],2)+' %.':'Prueba de sensibilidad.');
+}
+$('panel').oninput=update;$('panel').onreset=()=>setTimeout(update,0);$('panel').onsubmit=e=>e.preventDefault();
+$('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['anio,pico_modelo_mw,pico_ajustado_mw,disponible_mw,deficit_mw,sin_cubrir_pct,referencia_65_mw\n'+values.map(r=>r.map(x=>+x.toFixed(4)).join(',')).join('\n')],{type:'text/csv'}));a.download='demanda-2031.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+update();
+</script></html>

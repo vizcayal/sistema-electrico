@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarifa eléctrica y demanda en Venezuela</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#fafbf8;color:#0b3043;font:16px/1.48 system-ui,sans-serif;max-width:1160px;padding:3vw}header{border-bottom:2px solid #123a4c;margin-bottom:24px}b,h2{color:#00685c}header b,h2{font-size:14px;letter-spacing:1px;text-transform:uppercase}h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:14px 0}main{display:grid;grid-template-columns:285px 1fr;gap:3vw}form{border-right:1px solid #c4d5d4;padding-right:22px}fieldset{padding:0;margin:0;border:0}label{display:block;font-weight:600;font-size:14px;margin:12px 0}input,button{background:white;color:inherit;font:inherit;border:1px solid #adbec5;border-radius:4px;width:100%;padding:7px;margin-top:3px}button{background:#0b394c;color:white;cursor:pointer}button:hover{background:#00685c}small{color:#45616c;display:block}section{min-width:0}#mw{font-weight:700;font-size:clamp(25px,3.3vw,39px);line-height:1.18}#gap{font-size:20px;color:#a0401a}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:8px 0 16px}th,td{text-align:right;padding:9px 5px;border-bottom:1px solid #c9d9d7}th{font-size:13px}td:first-child,th:first-child{text-align:left}.on{background:#d8eee6;font-weight:bold}summary{font-weight:bold;cursor:pointer}details{margin:20px 0}a{color:#00685c}#error{color:#ad341e;font-weight:700}#csv{width:auto}svg{width:100%}#pick{display:flex;gap:15px;flex-wrap:wrap;font-size:14px;font-weight:600}#pick span:before{content:"";display:inline-block;margin:0 5px 3px 0;width:18px;height:3px;background:currentColor}@media(max-width:750px){body{padding:18px}main{display:flex;flex-direction:column}form{padding:0;border:0}section{order:-1}th,td{font-size:12px;padding:7px 3px}label{display:grid;align-items:center;grid-template-columns:2fr 1fr}#pick{font-size:12px}#gap{font-size:17px}}
+</style>
+<header><b>Venezuela &nbsp; / &nbsp; Escenarios de cobro por kWh</b><h1>¿Cuánto podría bajar la demanda pico?</h1><p>Simulación de un día con 16.500 MW de demanda máxima y 13.000 MW disponibles. Los precios y las respuestas son ejemplos para explorar, sin estimación local.</p></header>
+<main><form id="f"><h2>Primer cobro por consumo</h2><small>Usuarios que hoy no pagan por cada kWh adicional, incluso si pagan una cuota fija.</small>
+<label>Parte del pico nacional que representan (%)<input id="a" value="30" min="0" max="100" type="number" step="any" required></label>
+<h2>Zonas de alto consumo primero</h2>
+<small>Dentro del primer grupo, ordenamos las zonas por consumo medio por cuenta a la hora pico. Las proporciones siguientes son hipotéticas.</small>
+<label>Cuentas que podemos incorporar en 180 días (%)<input id="c" value="20" min="0" max="100" type="number" step="any" required></label>
+<label>Cuentas en zonas prioritarias (%)<input id="z" value="20" min="0.01" max="99.99" type="number" step="any" required></label>
+<label>Parte de los MW del primer grupo en esas zonas (%)<input id="w" value="40" min="0" max="100" type="number" step="any" required></label>
+<label>Tarifa nueva (centavos de US$/kWh)<input id="t" value="6" min="0" max="50" type="number" step="any" required></label>
+<label>Ahorro supuesto del grupo a 6 centavos (%)<input id="r" value="10" min="0" max="60" type="number" step="any" required></label>
+<h2>Quienes ya pagan por kWh</h2><small>Grupo distinto. Deja la participación en cero para excluirlo.</small>
+<label>Parte del pico nacional (%)<input id="b" value="0" min="0" max="100" type="number" step="any" required></label>
+<label>Precio anterior (centavos)<input id="p" value="4" min="0.01" max="50" type="number" step="any" required></label>
+<label>Nuevo precio (centavos)<input id="q" value="6" min="0.01" max="50" type="number" step="any" required></label>
+<label>Elasticidad del pico supuesta<input id="e" value="-0.2" min="-1" max="0" type="number" step="any" required></label>
+<button type="reset">Restablecer supuestos</button></form>
+<section><p id="error" role="alert"></p><div id="output"><div aria-live="polite"><div id="mw"></div><p id="gap"></p></div>
+<p id="effect"></p><h2>El mismo número de medidores en 180 días</h2>
+<table><thead><tr><th>Despliegue</th><th>Carga cubierta<br>MW</th><th>Ahorro del grupo 1<br>MW</th><th>Déficit nacional<br>MW</th></tr></thead><tbody id="zonas"></tbody></table>
+<p id="ventaja"></p><small>El segundo grupo recibe el mismo tratamiento en ambas opciones. El ahorro por zona depende de la carga que se puede reducir en la hora crítica. Aquí se supone igual respuesta porcentual y un medidor por cuenta.</small>
+<h2>Tarifa del primer grupo y efecto nacional</h2>
+<table><thead><tr><th>Centavos<br>por kWh</th><th>Ahorro del<br>grupo 1</th><th>Pico total<br>MW</th><th>Faltante<br>MW</th><th>Reducción<br>total, MW</th></tr></thead><tbody id="rows"></tbody></table>
+<small>La tabla cambia el precio del primer grupo y conserva el precio seleccionado para el segundo. Las participaciones miden demanda en MW, no cantidad de hogares.</small>
+<button id="csv">Descargar tabla CSV</button>
+<h2>¿Cuánto importa el supuesto de respuesta?</h2><div id="sens"></div>
+<p><strong>Cómo leer el resultado.</strong> El cálculo mantiene fija la hora pico. Si el consumo se traslada a otra hora, hay que volver a buscar el máximo entre las 24 horas. El cobro por sí solo no resuelve fallas ni restricciones de transmisión.</p></div></section></main>
+<details open><summary>Modelo y límites</summary>
+<p>Primero se cubren las cuentas de las zonas prioritarias. Si quedan medidores, se distribuyen en el resto del grupo. Dentro de cada bloque se supone cobertura proporcional. Para comparar, el despliegue proporcional cubre el mismo porcentaje de cuentas en todas las zonas. Al alcanzar el 100 % de las cuentas ambos métodos convergen.</p>
+<p>Para el primer grupo usamos una curva ilustrativa que admite un precio inicial cero. La fracción ahorrada es 1 − (1 − r)^(t/6), donde r es la reducción que se supone a seis centavos y t es la tarifa en centavos por kWh. La curva no identifica el precio óptimo ni la respuesta real venezolana.</p>
+<p>Para el segundo grupo usamos una elasticidad constante. El consumo nuevo es el inicial multiplicado por (precio nuevo / precio anterior)^elasticidad. Los dos precios deben ser positivos. Se asume una tarifa uniforme por kWh adicional, sin bloques. La carga restante conserva su consumo.</p>
+<p>La evidencia de <a href="https://www.sdmcrae.com/files/electricity-metering.pdf">McRae (2024) en Colombia</a> se refiere a kWh mensuales facturados. No usamos esos porcentajes para calibrar MW ni la respuesta a una tarifa venezolana. Para estimarlos se necesitan datos horarios por circuito y fechas de cobro.</p></details>
+<script>
+const $=id=>document.getElementById(id),v=id=>Number($(id).value),fmt=(n,d=0)=>n.toLocaleString('es-VE',{maximumFractionDigits:d,minimumFractionDigits:d});let series=[];
+function update(){
+ let error=!$('f').checkValidity()?'Verifica que los campos estén completos y dentro de sus límites.':v('a')+v('b')>100?'La participación de los dos grupos no puede superar el 100 %.':'';
+ if(!error&&v('w')<v('z'))error='Para representar alto consumo por cuenta, la cuota de MW debe ser igual o mayor que la cuota de cuentas.';
+ $('error').textContent=error;$('output').hidden=!!error;if(error)return;
+ let base=16500,total=base*v('a')/100,c=v('c')/100,z=v('z')/100,w=v('w')/100;
+ let uno=total*(c<=z?w*c/z:w+(1-w)*(c-z)/(1-z)),prop=total*c,dos=base*v('b')/100,sd=dos*(1-(v('q')/v('p'))**v('e'));
+ function balance(t,r){let rate=1-(1-r/100)**(t/6),delta=uno*rate+sd,load=base-delta;return [t,rate*100,load,Math.max(0,load-13000),delta]}
+ const [t,r,load,gap,delta]=balance(v('t'),v('r'));
+ $('zonas').innerHTML=[['Alto consumo primero',uno],['Proporcional',prop]].map(([label,x],i)=>'<tr class="'+(i?'':'on')+'"><td>'+label+'</td><td>'+fmt(x,1)+'</td><td>'+fmt(x*r/100,1)+'</td><td>'+fmt(Math.max(0,base-13000-sd-x*r/100),1)+'</td></tr>').join('');
+ $('ventaja').textContent='Priorizar las zonas de alto consumo liberaría '+fmt(Math.max(0,(uno-prop)*r/100),1)+' MW adicionales en la hora de referencia.';
+ window.comparacion={uno,prop};
+ $('mw').textContent='Demanda pico de '+fmt(load)+' MW';
+ $('gap').textContent='Faltarían '+fmt(gap)+' MW ('+fmt(gap/load*100,1)+' % de la demanda resultante).';
+ $('effect').textContent='El cobro inicial alcanza '+fmt(uno)+' MW. La reducción de ese grupo sería de '+fmt(uno*r/100,1)+' MW. El segundo grupo aporta '+fmt(sd,1)+' MW de reducción. La demanda nacional '+(delta<0?'sube ':'baja ')+fmt(Math.abs(100*delta/base),2)+' %.';
+ series=[...new Set([0,3,6,9,12,t])].sort((x,y)=>x-y).map(x=>balance(x,v('r')));
+ $('rows').innerHTML=series.map(row=>'<tr class="'+(row[0]===t?'on':'')+'">'+row.map((n,i)=>'<td>'+fmt(n,i===1?1:i===0&&!Number.isInteger(n)?2:0)+(i===1?' %':'')+'</td>').join('')+'</tr>').join('');
+ $('sens').innerHTML='<table><thead><tr><th>Ahorro supuesto<br>a 6 centavos</th><th>Reducción total a '+fmt(t,2)+'<br>centavos (MW)</th><th>Faltante<br>(MW)</th></tr></thead><tbody>'+[5,10,15,20].map(x=>{let row=balance(t,x);return '<tr><td>'+x+' %</td><td>'+fmt(row[4],1)+'</td><td>'+fmt(row[3],1)+'</td></tr>'}).join('')+'</tbody></table>';
+}
+$('f').oninput=update;$('f').onreset=()=>setTimeout(update,0);$('f').onsubmit=e=>e.preventDefault();
+$('csv').onclick=()=>{let a=document.createElement('a');const {uno,prop}=window.comparacion;a.href=URL.createObjectURL(new Blob(['centavos_kwh,ahorro_grupo1_pct,pico_mw,faltante_mw,reduccion_mw,grupo1_pct,cobertura_cuentas_pct,prioridad_cuentas_pct,prioridad_mw_pct,respuesta_a_6_pct,grupo2_pct,precio_anterior,precio_nuevo,elasticidad,ahorro_focalizado_grupo1_mw,ahorro_proporcional_grupo1_mw\n'+series.map(row=>row.concat(['a','c','z','w','r','b','p','q','e'].map(v),[uno*row[1]/100,prop*row[1]/100]).map(n=>+n.toFixed(6)).join(',')).join('\n')],{type:'text/csv'}));a.download='tarifas-sen.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};update()
+</script></html>
